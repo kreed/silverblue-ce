@@ -35,11 +35,13 @@ EOF
 ### Container signature policy
 
 # Enforce cosign verification for ghcr.io/kreed/silverblue-ce using the baked-in
-# public key; registries.d/kreed-silverblue-ce.yaml enables sigstore attachments.
+# public key; /usr/share/containers/registries.d/kreed-silverblue-ce.yaml
+# enables sigstore attachments. Patching /usr/share keeps image policy out of
+# ostree's /etc 3-way merge.
 python3 - <<'EOF'
 import json
 
-POLICY = "/etc/containers/policy.json"
+POLICY = "/usr/share/containers/policy.json"
 with open(POLICY) as f:
     policy = json.load(f)
 
