@@ -1,0 +1,3 @@
+docker:
+  ghcr.io/kreed/silverblue-ce:
+    use-sigstore-attachments: true

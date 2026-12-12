@@ -1,14 +1,15 @@
-# Bluefin Cursed Edition
+# Silverblue Cursed Edition
 
-This builds on top of [Bluefin](https://github.com/ublue-os/bluefin) with a handful of personal tweaks:
+This builds directly on top of [Fedora Silverblue](https://fedoraproject.org/atomic-desktops/silverblue/) (`quay.io/fedora-ostree-desktops/silverblue`) with a minimal set of system-level additions:
 
-- Remove the bluefin logo from plymouth
-- Add an empty /nix mountpoint for the Determinate Nix installer
-- Resolve public DNS through Quad9 DNS over QUIC, configurable via [quad9ctl](https://github.com/kreed/quad9ctl)
-- Apply some power tunables
-- Include [Gaze](https://github.com/GunduLabs/gaze) face authentication and its GNOME lock-screen extension
+- Add an empty `/nix` mountpoint for the Determinate Nix installer
+- Include Tailscale (`tailscaled` enabled)
+- Resolve public DNS through Quad9 DNS over QUIC, configurable via [quad9ctl](https://github.com/kreed/quad9ctl), with its GNOME Shell extension and captive-portal wrapper
+- Include `kitty-terminfo` for system/non-Nix CLI tools
+- Apply laptop power tunables (`sysctl` + PCI runtime PM) and the Framework 13 touchpad wakeup udev rule
+- Bake in cosign verification policy for `ghcr.io/kreed/silverblue-ce`
 
-More (or maybe less) to come in the future.
+User-level packages, GNOME Shell extensions, Nerd Fonts, and Flatpaks are managed separately by `~/.dotfiles`.
 
 This project was generated from the Universal Blue
 [image-template](https://github.com/ublue-os/image-template). See its
@@ -17,9 +18,10 @@ for details about the build system and local development commands.
 
 # Installation
 
-Install Bluefin from [upstream](https://projectbluefin.io/). bluefin-ce currently only builds an x86_64 AMD/Intel image so make sure you choose this variant.
+Install [Fedora Silverblue](https://fedoraproject.org/atomic-desktops/silverblue/) (x86_64), then rebase to `silverblue-ce`:
 
-Then rebase to bluefin-ce:
 ```bash
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/kreed/bluefin-ce:latest
+sudo bootc switch ghcr.io/kreed/silverblue-ce:latest
 ```
+
+Once booted into `silverblue-ce`, the image ships its own cosign policy for `ghcr.io/kreed/silverblue-ce` so subsequent `bootc upgrade` calls verify signatures automatically.

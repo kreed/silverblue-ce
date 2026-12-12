@@ -1,0 +1,10 @@
+[kreed-quad9ctl]
+name=Copr repo for quad9ctl owned by kreed
+baseurl=https://download.copr.fedorainfracloud.org/results/kreed/quad9ctl/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/kreed/quad9ctl/pubkey.gpg
+repo_gpgcheck=0
+enabled=0
+includepkgs=dnsproxy quad9ctl gnome-shell-extension-quad9

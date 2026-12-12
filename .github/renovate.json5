@@ -10,11 +10,12 @@
   "rebaseWhen": "never",
 
   "packageRules": [
-    // The base image must track the moving tag so each build picks up the
-    // latest Bluefin; a pinned digest would freeze it until the next weekly PR
+    // The base image must track the moving Fedora release tag so each build
+    // picks up daily Silverblue updates; a pinned digest would freeze it until
+    // the next weekly PR
     {
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/ublue-os/bluefin"],
+      "matchPackageNames": ["quay.io/fedora-ostree-desktops/silverblue"],
       "pinDigests": false
     },
     {
