@@ -38,6 +38,11 @@ EOF
 # public key; /usr/share/containers/registries.d/kreed-silverblue-ce.yaml
 # enables sigstore attachments. Patching /usr/share keeps image policy out of
 # ostree's /etc 3-way merge.
+#
+# bootc refuses `ostree-image-signed:` upgrades if top-level `default` is
+# `insecureAcceptAnything`, so set `default` to `reject` and move the
+# permissive fallback onto per-transport `""` scopes (matching uBlue) so
+# ordinary unsigned podman pulls keep working while signed scopes are enforced.
 python3 - <<'EOF'
 import json
 
@@ -45,7 +50,10 @@ POLICY = "/usr/share/containers/policy.json"
 with open(POLICY) as f:
     policy = json.load(f)
 
-docker = policy.setdefault("transports", {}).setdefault("docker", {})
+policy["default"] = [{"type": "reject"}]
+
+transports = policy.setdefault("transports", {})
+docker = transports.setdefault("docker", {})
 docker["ghcr.io/kreed/silverblue-ce"] = [
     {
         "type": "sigstoreSigned",
@@ -53,6 +61,21 @@ docker["ghcr.io/kreed/silverblue-ce"] = [
         "signedIdentity": {"type": "matchRepository"},
     }
 ]
+
+for transport in (
+    "atomic",
+    "containers-storage",
+    "dir",
+    "docker",
+    "docker-archive",
+    "docker-daemon",
+    "oci",
+    "oci-archive",
+    "tarball",
+):
+    transports.setdefault(transport, {}).setdefault(
+        "", [{"type": "insecureAcceptAnything"}]
+    )
 
 with open(POLICY, "w") as f:
     json.dump(policy, f, indent=4)
